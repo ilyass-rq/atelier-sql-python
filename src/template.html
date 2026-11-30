@@ -1,0 +1,1258 @@
+<title>Atelier SQL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/*__CMCSS__*/
+/* Layout : établi à deux plans. Gauche = la fiche d'exercice (énoncé, tables), droite = le poste de travail (éditeur, résultats). */
+:root{
+  --bg:#e9eeec; --panel:#fbfcfb; --sunk:#f1f4f3; --ink:#17201e; --muted:#5a6866; --line:#d3dbd8;
+  --accent:#0c6a61; --accent-ink:#ffffff; --accent-soft:#d6ebe7;
+  --good:#1d7f47; --good-soft:#dcf1e3; --bad:#b93a24; --bad-soft:#f8e1dc; --hint:#9a5a00; --hint-soft:#f7ead4;
+  --kw:#0c55a8; --str:#8a3d9c; --num:#9a5a00; --cmt:#7b8986;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --panel:#161e1d; --sunk:#1c2625; --ink:#e3eae8; --muted:#94a3a0; --line:#2b3836;
+  --accent:#3dbfae; --accent-ink:#06211e; --accent-soft:#183a36;
+  --good:#5ccf8a; --good-soft:#163323; --bad:#f08470; --bad-soft:#3b1d17; --hint:#e6ac4f; --hint-soft:#3a2b14;
+  --kw:#7cb4ff; --str:#d39be0; --num:#e6ac4f; --cmt:#71807d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --panel:#161e1d; --sunk:#1c2625; --ink:#e3eae8; --muted:#94a3a0; --line:#2b3836;
+  --accent:#3dbfae; --accent-ink:#06211e; --accent-soft:#183a36;
+  --good:#5ccf8a; --good-soft:#163323; --bad:#f08470; --bad-soft:#3b1d17; --hint:#e6ac4f; --hint-soft:#3a2b14;
+  --kw:#7cb4ff; --str:#d39be0; --num:#e6ac4f; --cmt:#71807d; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:6px 14px;display:flex;flex-direction:column;gap:10px}
+code,pre,kbd{font-family:var(--f-mono);font-size:.88em}
+code{background:var(--sunk);border:1px solid var(--line);border-radius:4px;padding:0 .3em}
+pre{background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;line-height:1.45;margin:.5em 0}
+h1,h2,h3,h4{font-family:var(--f-head);text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* barre du haut */
+.top{display:flex;align-items:center;gap:10px 18px}
+.top .exos{flex:1 1 auto;min-width:0}
+@media (max-width:980px){.top{flex-wrap:wrap}}
+.top .exos{display:none!important} /* remplacé par la page « Exercices » */
+.top .prog{margin-left:auto}
+.brand{display:flex;flex-direction:column;gap:0;flex:0 0 auto}
+.brand h1{font-size:1.25rem;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.brand span{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.dialect-switch{display:flex;flex:0 0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.dsw{border:0;background:transparent;color:var(--muted);padding:6px 10px;font-size:.82rem;font-weight:600}
+.dsw[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.prog{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:.85rem;color:var(--muted);flex:0 0 auto;max-width:200px}
+.prog .bar{width:80px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.sync{font-size:.75rem;color:var(--muted)}
+
+/* liste des exos */
+.exos{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.exo-btn{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:.88rem;white-space:nowrap}
+.exo-btn .n{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.exo-btn .st{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}
+.exo-btn.done .st{background:var(--good);border-color:var(--good)}
+.exo-btn.tried .st{border-color:var(--hint);background:var(--hint-soft)}
+.exo-btn[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* deux plans */
+/* colonnes fixes (énoncé / éditeur) : plus de poignée de largeur, elle faisait déborder la page sous iPadOS */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1.15fr);align-items:start}
+.bench>*{min-width:0}
+.hsplit{visibility:hidden;pointer-events:none}
+.hsplit{align-self:stretch;cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:6px}
+/* poignée verticale : un trait sur toute la hauteur + une pastille ↔, pour ne pas ressembler à une barre de défilement */
+.hsplit{background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.hsplit::before{content:"↔";display:flex;align-items:center;justify-content:center;width:22px;height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--muted);font-size:13px;line-height:1;transition:background .15s,color .15s,border-color .15s}
+.hsplit:hover::before,.hsplit:focus-visible::before,.hsplit.drag::before{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.vsplit{height:12px;cursor:row-resize;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);background:var(--sunk);touch-action:none;flex:0 0 auto}
+.vsplit::before{content:"";width:48px;height:4px;border-radius:2px;background:var(--line)}
+.vsplit:hover::before,.vsplit:focus-visible::before,.vsplit.drag::before{background:var(--accent);width:80px}
+body.resizing{user-select:none;-webkit-user-select:none}
+html,body{overscroll-behavior:none;overflow-x:hidden;max-width:100%}
+.wrap{max-width:100%;min-width:0;box-sizing:border-box}
+.ehbtns{display:inline-flex;gap:4px}.ehbtns .btn{padding:6px 10px}
+.hsplit,.vsplit{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){
+  .vsplit{height:28px}.vsplit::before{width:64px;height:6px;border-radius:3px}
+  .hsplit::before{width:26px;height:52px;border-radius:13px;font-size:15px}
+}
+.poste>.tabs,.poste>.toolbar{flex:0 0 auto}
+body.resizing.col{cursor:col-resize}body.resizing.row{cursor:row-resize}
+@media (min-width:761px){
+  html,body{height:100%;overflow:hidden}
+  .wrap{height:100%;box-sizing:border-box}
+  .bench{flex:1 1 auto;min-height:0;align-items:stretch}
+  .fiche{overflow-y:auto;overscroll-behavior:contain;max-height:100%;box-sizing:border-box}
+  /* le poste défile en entier : l'éditeur peut prendre toute la hauteur visible, boutons et résultats passent dessous */
+  .poste{max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .out{flex:1 0 auto;min-height:120px}
+  .top{flex:0 0 auto}
+  details.dialecte[open] .dia-body{max-height:30vh;overflow:auto}
+}
+@media (max-width:760px){.bench{grid-template-columns:minmax(0,1fr);gap:14px}.hsplit{display:none}}
+/* page liste des exercices (façon DataLemur) */
+.listbtn{font-weight:600;flex:0 0 auto}
+.listbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+body.on-liste .bench,body.on-liste .view-switch,body.on-liste .dialect-switch,body.on-liste .top .exos{display:none!important}
+/* pas de titre en double avec la barre de claude.ai : moteur + version, discrets, à droite */
+.top .brand{order:10;align-items:flex-end;text-align:right}
+.top .brand h1{display:none}
+.top .brand .ver{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+@media (max-width:900px){.top .brand{display:none}}
+.liste{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.liste[hidden]{display:none!important}
+.liste-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.liste-head h2{font-size:1.4rem}
+#listeProg{color:var(--muted);font-size:.9rem}
+.liste-scroll{overflow:auto;min-height:0}
+.ltab{width:100%;border-collapse:collapse;font-size:.95rem}
+.ltab th{text-align:left;font-family:var(--f-head);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line)}
+.ltab td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ltab tbody tr{cursor:pointer}
+.ltab tbody tr:hover td,.ltab tbody tr:focus-visible td{background:var(--accent-soft)}
+.ltab tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ltab .n{font-family:var(--f-mono);color:var(--muted);width:3em}
+.ltab .t{font-weight:600}
+.ltab .c-notion{color:var(--muted);font-size:.85rem}
+.ltab .stt{white-space:nowrap;font-size:.85rem}
+.ltab .stt.done{color:var(--good);font-weight:600}
+.ltab .stt.tried{color:var(--hint)}
+@media (max-width:700px){.ltab .c-notion{display:none}}
+@media (min-width:761px){.liste{flex:1 1 auto}}
+.vsw{border:0;background:transparent;color:var(--muted);padding:6px 10px;font-size:.82rem;font-weight:600}
+.vsw[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.bench.v-poste,.bench.v-fiche{grid-template-columns:minmax(0,1fr)!important}
+.bench.v-poste>.fiche,.bench.v-poste>.hsplit,.bench.v-fiche>.poste,.bench.v-fiche>.hsplit{display:none}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.fiche{padding:16px;display:flex;flex-direction:column;gap:14px}
+.fiche-body{display:flex;flex-direction:column;gap:14px}
+.fiche-head{display:flex;flex-direction:column;gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;font-weight:600;border-radius:4px;padding:2px 7px;background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.tag.Facile{color:var(--good);background:var(--good-soft);border-color:transparent}
+.tag.Moyen{color:var(--hint);background:var(--hint-soft);border-color:transparent}
+.tag.Difficile{color:var(--bad);background:var(--bad-soft);border-color:transparent}
+.fiche h2{font-size:1.5rem;font-weight:600}
+.enonce p,.enonce ul{margin:.4em 0}
+.enonce ul{padding-left:1.2em}
+.attendu{font-size:.86rem;color:var(--muted)}
+.attendu code{color:var(--ink)}
+.order-flag{font-size:.82rem;color:var(--muted)}
+.order-flag b{color:var(--ink)}
+
+.section-label{font-family:var(--f-head);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tables{display:flex;flex-direction:column;gap:8px}
+details.tbl{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+details.tbl>summary{list-style:none;cursor:pointer;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+details.tbl>summary::-webkit-details-marker{display:none}
+details.tbl>summary::before{content:"▸";color:var(--muted);font-size:.8em}
+details.tbl[open]>summary::before{content:"▾"}
+.tname{font-family:var(--f-mono);font-weight:600}
+.tcols{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.tbl-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.schema{font-size:.8rem}
+.schema td{padding:1px 10px 1px 0;vertical-align:top}
+.schema td:first-child{font-family:var(--f-mono)}
+.schema td:nth-child(2){font-family:var(--f-mono);color:var(--muted)}
+
+.grid-wrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:6px}
+table.grid{border-collapse:collapse;font-family:var(--f-mono);font-size:.8rem;font-variant-numeric:tabular-nums;width:max-content;max-width:none}
+table.grid th,table.grid td{padding:4px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.grid th{position:sticky;top:0;background:var(--sunk);font-weight:600;z-index:1;vertical-align:bottom}
+table.grid th small{display:block;font-weight:400;color:var(--muted);font-size:.72rem}
+table.grid th.pk small{color:var(--accent)}
+.data-grid table.grid{font-size:.78rem}
+.data-grid table.grid td,.data-grid table.grid th{padding:5px 8px}
+.data-grid table.grid tbody tr:nth-child(even) td{background:var(--sunk)}
+.data-grid .grid-wrap{max-height:none;width:max-content;max-width:100%}
+table.grid td.num{text-align:right}
+table.grid td.null{color:var(--muted);font-style:italic}
+table.grid tr:last-child td{border-bottom:0}
+
+.aide{display:flex;flex-direction:column;gap:8px}
+.hint{background:var(--hint-soft);color:var(--ink);border-radius:6px;padding:8px 12px;font-size:.9rem}
+.hint b{color:var(--hint)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:6px 12px;font-size:.88rem}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.run{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+kbd{font-size:.72rem;border:1px solid currentColor;border-radius:3px;padding:0 3px;opacity:.75;margin-left:4px}
+
+.solution{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.expl h4{font-size:1rem;margin-top:.8em;margin-bottom:.2em}
+.expl p,.expl ul,.expl ol{margin:.3em 0}
+.expl ul,.expl ol{padding-left:1.2em}
+.expl li{margin:.2em 0}
+table.mini{border-collapse:collapse;font-size:.82rem;margin:.4em 0}
+table.mini th,table.mini td{border:1px solid var(--line);padding:3px 8px;text-align:left}
+table.mini th{background:var(--sunk)}
+.confirm{background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.9rem;display:flex;flex-direction:column;gap:8px}
+
+/* poste de travail */
+.poste{display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;align-items:stretch;gap:2px;background:var(--sunk);border-bottom:1px solid var(--line);padding:6px 8px 0;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0;background:transparent;color:var(--muted);border-radius:7px 7px 0 0;padding:6px 10px;font-size:.84rem;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);border-color:var(--line);margin-bottom:-1px;font-weight:600}
+.tab .x{font-size:.9em;opacity:.55;padding:0 2px;border-radius:3px}
+.tab .x:hover{opacity:1;background:var(--line)}
+.tab.add{color:var(--accent);font-weight:600}
+.editor{position:relative;flex:0 0 auto}
+.editor .CodeMirror{height:300px;font-family:var(--f-mono);font-size:14px;background:var(--panel);color:var(--ink)}
+.editor textarea.fallback{width:100%;height:300px;border:0;resize:vertical;padding:12px;font:14px/1.5 var(--f-mono);background:var(--panel);color:var(--ink);box-sizing:border-box}
+.CodeMirror-gutters{background:var(--sunk);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--muted)}
+.CodeMirror-cursor{border-left-color:var(--ink)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:var(--accent-soft)!important}
+.cm-s-default .cm-keyword{color:var(--kw);font-weight:500}
+.cm-s-default .cm-string,.cm-s-default .cm-string-2{color:var(--str)}
+.cm-s-default .cm-number{color:var(--num)}
+.cm-s-default .cm-comment{color:var(--cmt);font-style:italic}
+.cm-s-default .cm-builtin,.cm-s-default .cm-type{color:var(--accent)}
+.cm-s-default .cm-variable-2,.cm-s-default .cm-operator,.cm-s-default .cm-bracket,.cm-s-default .cm-punctuation{color:var(--ink)}
+.CodeMirror-matchingbracket{color:var(--good)!important;font-weight:700}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.toolbar .info{font-size:.78rem;color:var(--muted);margin-left:auto}
+.out{padding:12px;display:flex;flex-direction:column;gap:12px;min-height:160px}
+.empty{color:var(--muted);font-size:.9rem;padding:14px;border:1px dashed var(--line);border-radius:8px}
+.res-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.res-head b{color:var(--ink);font-family:var(--f-head);font-size:.9rem}
+.res-head code{font-size:.75rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.err{background:var(--bad-soft);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.err b{color:var(--bad)}
+.verdict{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border:1px solid}
+.verdict.ok{background:var(--good-soft);border-color:var(--good)}
+.verdict.ko{background:var(--bad-soft);border-color:var(--bad)}
+.verdict h3{font-size:1.15rem}
+.verdict.ok h3{color:var(--good)}
+.verdict.ko h3{color:var(--bad)}
+.verdict p{margin:0;font-size:.92rem}
+.verdict ul{margin:0;padding-left:1.2em;font-size:.9rem}
+
+details.dialecte{background:var(--sunk);border:1px solid var(--line);border-radius:8px;flex:0 0 auto}
+details.dialecte>summary{cursor:pointer;padding:10px 14px;font-size:.9rem}
+details.dialecte>summary b{font-family:var(--f-head)}
+.dia-body{padding:0 14px 14px;overflow-x:auto}
+.dia-body p{margin:.4em 0;font-size:.86rem}
+.translated{font-size:.8rem;margin-top:6px}
+.translated pre{font-size:.78rem;margin:.3em 0 0}
+.dia-body table{border-collapse:collapse;font-size:.84rem;min-width:640px}
+.dia-body th,.dia-body td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+.dia-body th{font-family:var(--f-head);font-weight:600;color:var(--muted)}
+.dia-body td code{white-space:nowrap}
+.boot{font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){.fiche{padding:14px}.prog{margin-left:0}.toolbar .info{margin-left:0;width:100%}}
+/* pistes (SQL, Python, pandas…) */
+.pistes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.piste{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.9rem;display:inline-flex;gap:8px;align-items:baseline}
+.piste small{font-family:var(--f-mono);font-weight:400;color:var(--muted);font-size:.75rem}
+.piste[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.piste[aria-selected="true"] small{color:var(--accent-ink);opacity:.8}
+.bientot{font-size:.82rem;color:var(--muted);margin-left:4px}
+.piste-intro{font-size:.9rem;color:var(--muted);margin:0;max-width:75ch}
+body.mode-py .dialect-switch:not(.view-switch),body.mode-py #runBtn{display:none!important}
+pre.pyout,pre.pyerr{margin:0;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+pre.pyerr{background:transparent;border:0;padding:6px 0 0}
+.cases{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cases li{font-size:.9rem}
+.cases .k{display:inline-block;width:1.3em;font-weight:700}
+.cases .ok .k{color:var(--good)}.cases .ko .k{color:var(--bad)}
+.cases .det{margin:4px 0 0 1.3em;display:flex;flex-direction:column;gap:4px;font-size:.84rem}
+.cases .det pre{margin:0;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;font-size:.8rem}
+.tests-list{margin:4px 0 0;padding-left:1.2em;font-size:.86rem}
+.tests-list li{margin:.25em 0}
+.tests-list code{white-space:pre-wrap;word-break:break-word}
+.pyvars{font-size:.84rem;color:var(--muted)}
+/* barre de symboles pour le clavier tactile (iPad) */
+.keybar{display:none;gap:4px;padding:6px 8px;background:var(--sunk);border-top:1px solid var(--line);overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
+body.touch .keybar{display:flex}
+.keybar button{flex:0 0 auto;min-width:38px;height:36px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;font:500 15px/1 var(--f-mono);padding:0 8px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.keybar button.w{min-width:46px;font-family:var(--f-body);font-size:13px;font-weight:600}
+.keybar button:active{background:var(--accent-soft)}
+.tag.Débutant{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Atelier SQL</h1><span id="engine">chargement…</span><span class="ver">v31</span></div>
+    <button type="button" class="btn listbtn" id="listBtn" title="Liste de tous les exercices">☰ Exercices</button>
+    <div class="dialect-switch view-switch" role="group" aria-label="Affichage">
+      <button type="button" class="vsw" data-v="fiche">Énoncé</button><button type="button" class="vsw" data-v="both">Les deux</button><button type="button" class="vsw" data-v="poste">Éditeur</button>
+    </div>
+    <div class="dialect-switch" role="group" aria-label="Syntaxe">
+      <button type="button" class="dsw" data-d="postgres" id="dswPg">PostgreSQL</button><button type="button" class="dsw" data-d="snowflake" id="dswSf">Snowflake</button><button type="button" class="dsw" data-d="sqlite" id="dswLite">SQLite</button>
+    </div>
+    <nav class="exos" id="exoList" aria-label="Exercices"></nav>
+    <div class="prog"><span id="progTxt">0 / 0 résolus</span><span class="bar"><i id="progBar"></i></span><span class="sync" id="sync"></span></div>
+  </header>
+
+
+  <section class="liste" id="liste" hidden aria-label="Liste des exercices">
+    <div class="liste-head"><h2>Exercices</h2><span id="listeProg"></span></div>
+    <div class="pistes" role="tablist" aria-label="Pistes" id="pistes"></div>
+    <p class="piste-intro" id="pisteIntro"></p>
+    <div class="liste-scroll"><table class="ltab">
+      <thead><tr><th>#</th><th>Exercice</th><th class="c-notion">Notions</th><th>Difficulté</th><th>Statut</th></tr></thead>
+      <tbody id="listeBody"></tbody>
+    </table></div>
+  </section>
+  <main class="bench">
+    <section class="pane fiche" id="fiche"><div id="ficheBody" class="fiche-body" aria-live="polite"><p class="boot">Chargement des exercices…</p></div>
+      <details class="dialecte" id="dialecte">
+        <summary id="diaSummary"></summary>
+        <div class="dia-body" id="diaPg" hidden>
+          <p>Vrai moteur PostgreSQL 17 (PGlite) qui tourne dans votre navigateur. Les colonnes de dates sont de vrais types <code>DATE</code> / <code>TIMESTAMP</code>, les montants des <code>NUMERIC(10,2)</code>. Chaque exécution se fait dans une transaction annulée à la fin : un <code>UPDATE</code> ou un <code>DELETE</code> ne casse pas les données.</p>
+          <table>
+            <tr><th>Besoin</th><th>PostgreSQL</th><th>Snowflake</th></tr>
+            <tr><td>Écart en jours</td><td><code>d2 - d1</code> (date − date = entier)</td><td><code>DATEDIFF(day, d1, d2)</code></td></tr>
+            <tr><td>Ajouter un intervalle</td><td><code>d + INTERVAL '1 month'</code></td><td><code>DATEADD(month, 1, d)</code></td></tr>
+            <tr><td>Début du mois</td><td><code>DATE_TRUNC('month', d)::date</code></td><td><code>DATE_TRUNC('month', d)</code></td></tr>
+            <tr><td>Année, mois</td><td><code>EXTRACT(YEAR FROM d)</code></td><td><code>YEAR(d)</code>, <code>MONTH(d)</code></td></tr>
+            <tr><td>Concaténer un groupe</td><td><code>STRING_AGG(x, ', ' ORDER BY x)</code></td><td><code>LISTAGG(x, ', ') WITHIN GROUP (ORDER BY x)</code></td></tr>
+            <tr><td>Filtrer sur une fenêtre</td><td>CTE ou sous-requête puis <code>WHERE</code></td><td><code>QUALIFY</code></td></tr>
+            <tr><td>Agrégat conditionnel</td><td><code>COUNT(*) FILTER (WHERE …)</code></td><td><code>COUNT_IF(…)</code></td></tr>
+            <tr><td>Si / sinon</td><td><code>CASE WHEN … END</code></td><td><code>IFF(c, a, b)</code></td></tr>
+            <tr><td>Division</td><td><code>5 / 2 = 2</code> (entiers)</td><td><code>5 / 2 = 2.5</code></td></tr>
+            <tr><td>Premier par groupe</td><td><code>DISTINCT ON (col)</code></td><td><code>QUALIFY ROW_NUMBER() … = 1</code></td></tr>
+          </table>
+        </div>
+        <div class="dia-body" id="diaSf">
+          <p>Vous écrivez du Snowflake. Le moteur qui tourne dans la page est SQLite : chaque requête est traduite avant d'être exécutée. Ce qui est pris en charge :</p>
+          <table>
+            <tr><th>Famille</th><th>Pris en charge</th></tr>
+            <tr><td>Fenêtres</td><td><code>QUALIFY</code>, <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, <code>LAG</code>, <code>LEAD</code>, <code>SUM() OVER</code>, <code>NTILE</code>, cadres <code>ROWS BETWEEN</code></td></tr>
+            <tr><td>Dates</td><td><code>DATEDIFF(day, a, b)</code>, <code>DATEADD(month, 1, d)</code>, <code>DATE_TRUNC('month', d)</code>, <code>LAST_DAY</code>, <code>YEAR</code>, <code>MONTH</code>, <code>DAY</code>, <code>DAYOFWEEK</code>, <code>DATE_PART</code>, <code>EXTRACT(year FROM d)</code>, <code>TO_DATE</code>, <code>DATE '2026-01-01'</code>, <code>CURRENT_DATE()</code></td></tr>
+            <tr><td>Conversions</td><td><code>x::date</code>, <code>x::varchar</code>, <code>x::number(10,2)</code>, <code>CAST(x AS DATE)</code>, <code>TRY_CAST</code></td></tr>
+            <tr><td>Conditions</td><td><code>IFF</code>, <code>NVL</code>, <code>NVL2</code>, <code>ZEROIFNULL</code>, <code>DIV0</code>, <code>COALESCE</code>, <code>CASE</code>, <code>ILIKE</code></td></tr>
+            <tr><td>Texte</td><td><code>LISTAGG(x, ', ') WITHIN GROUP (ORDER BY …)</code>, <code>SPLIT_PART</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>INITCAP</code>, <code>LPAD</code>, <code>REGEXP_LIKE</code>, <code>REGEXP_SUBSTR</code>, <code>CONTAINS</code>, <code>||</code></td></tr>
+            <tr><td>Agrégats</td><td><code>COUNT_IF</code>, <code>MEDIAN</code>, <code>ANY_VALUE</code>, <code>GREATEST</code>, <code>LEAST</code></td></tr>
+            <tr><td>Calcul</td><td><code>5 / 2 = 2.5</code> comme dans Snowflake</td></tr>
+          </table>
+          <p>Pas pris en charge : <code>GROUP BY ALL</code>, <code>SELECT * EXCLUDE</code>, <code>INTERVAL</code>, <code>PIVOT</code>, <code>FLATTEN</code>, les VARIANT/JSON et <code>MERGE</code>. Les messages d'erreur viennent de SQLite.</p>
+        </div>
+        <div class="dia-body" id="diaLite" hidden>
+          <table>
+            <tr><th>Besoin</th><th>SQLite</th><th>PostgreSQL</th><th>Snowflake</th></tr>
+            <tr><td>Concaténer des valeurs d'un groupe</td><td><code>group_concat(x, ', ')</code></td><td><code>STRING_AGG(x, ', ')</code></td><td><code>LISTAGG(x, ', ')</code></td></tr>
+            <tr><td>Écart en jours entre deux dates</td><td><code>julianday(d2) - julianday(d1)</code></td><td><code>d2 - d1</code></td><td><code>DATEDIFF('day', d1, d2)</code></td></tr>
+            <tr><td>Premier jour du mois</td><td><code>date(d, 'start of month')</code></td><td><code>DATE_TRUNC('month', d)</code></td><td><code>DATE_TRUNC('month', d)</code></td></tr>
+            <tr><td>Année, mois</td><td><code>strftime('%Y', d)</code>, <code>strftime('%m', d)</code> (texte)</td><td><code>EXTRACT(YEAR FROM d)</code></td><td><code>YEAR(d)</code>, <code>MONTH(d)</code></td></tr>
+            <tr><td>Ajouter un intervalle</td><td><code>date(d, '+1 month')</code></td><td><code>d + INTERVAL '1 month'</code></td><td><code>DATEADD(month, 1, d)</code></td></tr>
+            <tr><td>Filtrer sur une fenêtre</td><td>CTE puis <code>WHERE</code></td><td>CTE puis <code>WHERE</code></td><td><code>QUALIFY</code></td></tr>
+            <tr><td>Division entière</td><td><code>5 / 2 = 2</code> (entiers)</td><td><code>5 / 2 = 2</code></td><td><code>5 / 2 = 2.5</code></td></tr>
+            <tr><td>Recherche sans casse</td><td><code>LIKE</code> (insensible pour l'ASCII)</td><td><code>ILIKE</code></td><td><code>ILIKE</code></td></tr>
+            <tr><td>Type date</td><td>texte <code>'YYYY-MM-DD'</code></td><td><code>DATE</code></td><td><code>DATE</code></td></tr>
+          </table>
+        </div>
+      </details>
+      <details class="dialecte" id="pyinfo" hidden>
+        <summary><b>Python dans votre navigateur.</b> Comment ça marche</summary>
+        <div class="dia-body">
+          <p>Vrai CPython 3.12 compilé en WebAssembly (Pyodide 0.27), avec pandas 2.2 et numpy 2.0. Rien n'est envoyé sur un serveur. Pas d'accès réseau ni de <code>pip install</code>.</p>
+          <p><b>Exécuter</b> lance tout l'onglet (ou la sélection) dans un environnement neuf, comme une cellule de notebook : <code>print()</code> s'affiche, et la valeur de la <b>dernière ligne</b> aussi (un DataFrame s'affiche en tableau). Les tables de l'énoncé sont déjà chargées dans des variables du même nom.</p>
+          <p><b>Soumettre</b> appelle votre fonction sur plusieurs cas, dont certains cachés, et compare au résultat de la solution de référence. Gardez le nom et la signature donnés.</p>
+          <p>Une boucle infinie est coupée au bout de 15 s (30 s pour la correction) et Python redémarre.</p>
+        </div>
+      </details>
+    </section>
+    <div class="hsplit" id="hsplit" draggable="false" aria-hidden="true"></div>
+    <section class="pane poste">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="editor" id="editorBox"></div>
+      <div class="keybar" id="keybar" aria-label="Symboles"></div>
+      <div class="vsplit" id="vsplit" draggable="false" role="separator" aria-orientation="horizontal" tabindex="0" title="Glisser pour agrandir l'éditeur ou les résultats (double-clic : taille par défaut)"></div>
+      <div class="toolbar">
+        <button class="btn run" id="runOneBtn" type="button" disabled>Exécuter<kbd>Ctrl ↵</kbd></button>
+        <button class="btn" id="runBtn" type="button" disabled>Tout exécuter<kbd>Ctrl ⇧ ↵</kbd></button>
+        <button class="btn primary" id="submitBtn" type="button" disabled>Soumettre<kbd>Ctrl Alt ↵</kbd></button>
+      </div>
+      <div class="out" id="out"><div class="empty">Écrivez une requête puis <b>Exécuter</b> pour voir le résultat, ou <b>Soumettre</b> pour la faire corriger.</div></div>
+    </section>
+  </main>
+</div>
+
+<script>/*__SQLJS__*/</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script>
+/*__EXOS__*/
+/*__SF__*/
+/*__COMPARE__*/
+</script>
+<script>
+/*__PYEXOS__*/
+/*__PYENGINE__*/
+</script>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STORE_KEY = "atelier-sql-v1";
+const DOC_NAME = "atelier-sql";
+/* pistes : SQL (EXOS) + Python / pandas (PYEXOS) — mêmes clés de progression, id distincts */
+const ALL = EXOS.map(x => Object.assign({ piste: "sql" }, x)).concat(PYEXOS);
+const PISTES = [
+  { k: "sql", nom: "SQL", intro: "Requêtes corrigées sur une vraie base (PostgreSQL 17, ou syntaxe Snowflake / SQLite)." },
+  { k: "bases", nom: "Python : bases", intro: "Pour démarrer en douceur : fonctions, listes, dictionnaires, boucles, JSON, CSV. Chaque solution est expliquée ligne par ligne. Vrai Python 3.12 dans le navigateur." },
+  { k: "api", nom: "Extraction d'API", intro: "Du premier GET au mini-pipeline : codes HTTP, paramètres, pagination, limite de débit, incrémental, chargement idempotent. L'objet api imite la bibliothèque requests : le même code marche en vrai." },
+  { k: "pandas", nom: "pandas", intro: "D'abord pas à pas (sélection, filtres, groupby, merge, dates, JSON), puis niveau entretien (fenêtres, merge_asof, sessions). Les tables sont chargées en DataFrame." },
+  { k: "python", nom: "Python entretien", intro: "Live coding Data Engineer niveau senior : dédoublonnage, SCD2, CDC, DAG, retry, pagination, sessions… corrigé par des tests, dont certains cachés." }
+];
+const BIENTOT = "Bientôt : dbt · PySpark · Airflow · Modélisation et design";
+const isSql = ex => !ex || ex.piste === "sql";
+let piste = "sql";
+try { const p = localStorage.getItem("atelier-piste"); if (PISTES.some(x => x.k === p)) piste = p; } catch(e) {}
+
+/* ---------- état et sauvegarde ---------- */
+let state = { solved:{}, attempts:{}, hintsSeen:{}, drafts:{}, updatedAt:0 };
+let dbDoc = null, saveTimer = null, saving = false, pending = false;
+try { const ls = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (ls) state = Object.assign(state, ls); } catch(e) {}
+
+function merge(a, b) {
+  const base = (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a;
+  const other = base === a ? b : a;
+  const out = JSON.parse(JSON.stringify(base));
+  out.solved = Object.assign({}, other.solved || {}, base.solved || {});
+  out.attempts = out.attempts || {};
+  for (const k in (other.attempts || {})) out.attempts[k] = Math.max(out.attempts[k] || 0, other.attempts[k]);
+  // la version la plus récente gagne (permet de remettre un exo à zéro)
+  out.hintsSeen = Object.assign({}, other.hintsSeen || {}, base.hintsSeen || {});
+  out.drafts = Object.assign({}, other.drafts || {}, base.drafts || {});
+  return out;
+}
+function setSync(t) { $("#sync").textContent = t; }
+function persist(delay = 1200) {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, delay);
+}
+async function flush() {
+  if (!dbDoc) return;
+  if (saving) { pending = true; return; }
+  saving = true; setSync("enregistrement…");
+  try { await dbDoc.set(JSON.parse(JSON.stringify(state))); setSync("enregistré"); }
+  catch(e) { setSync("non enregistré en ligne (gardé dans ce navigateur)"); }
+  saving = false;
+  if (pending) { pending = false; flush(); }
+}
+async function connectDb() {
+  try {
+    if (!window.claude || !claude.use) return;
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) { setSync("progression gardée dans ce navigateur"); return; }
+    const uid = await user.id();
+    if (!uid) return;
+    dbDoc = db.doc("data/users/" + uid + "/" + DOC_NAME);
+    const snap = await dbDoc.get();
+    if (snap.exists) {
+      state = merge(state, snap.data());
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+      renderList(); if (current) { loadDrafts(current); renderFiche(); }
+    }
+    setSync("synchronisé");
+    if (!snap.exists) flush();
+  } catch(e) { setSync("progression gardée dans ce navigateur"); }
+}
+
+/* ---------- syntaxe : Snowflake (traduite) ou SQLite ---------- */
+let dialect = "postgres";
+try { const d = localStorage.getItem("atelier-sql-dialect-v2"); if (["postgres", "sqlite", "snowflake"].includes(d)) dialect = d; } catch(e) {}
+let sqliteVersion = "";
+const DIA_NAMES = { postgres: "PostgreSQL", snowflake: "Snowflake", sqlite: "SQLite" };
+const solutionFor = ex => !isSql(ex) ? ex.solution : dialect === "postgres" && ex.solution_pg ? ex.solution_pg : dialect === "snowflake" && ex.solution_sf ? ex.solution_sf : ex.solution;
+const solutionDialect = ex => !isSql(ex) ? (ex.piste === "pandas" ? "pandas" : "Python") : dialect === "postgres" ? "PostgreSQL" : dialect === "snowflake" && ex.solution_sf ? "Snowflake" : "SQLite";
+function applyDialect() {
+  document.querySelectorAll(".dsw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === dialect)));
+  $("#diaPg").hidden = dialect !== "postgres"; $("#diaSf").hidden = dialect !== "snowflake"; $("#diaLite").hidden = dialect !== "sqlite";
+  $("#diaSummary").innerHTML = dialect === "postgres" ? "<b>PostgreSQL 17.</b> Ce qu'il faut savoir et équivalences Snowflake"
+    : dialect === "snowflake" ? "<b>Syntaxe Snowflake.</b> Ce qui est pris en charge (le moteur dessous est SQLite)"
+    : "<b>Syntaxe SQLite.</b> Équivalences avec PostgreSQL et Snowflake";
+  $("#engine").textContent = dialect === "postgres"
+    ? (pg ? "PostgreSQL " + pgVersion + " dans votre navigateur" : pgError ? "PostgreSQL indisponible" : "PostgreSQL en chargement…")
+    : (dialect === "snowflake" ? "Syntaxe Snowflake · " : "") + "SQLite " + sqliteVersion + " dans votre navigateur";
+  refreshEngineLabel();
+  updateButtons();
+  if (dialect === "postgres") loadPg();
+}
+function updateButtons() {
+  const ready = current && !isSql(current) ? !busy && !PY.loading && !PY.err : !!SQL && (dialect !== "postgres" || !!pg) && !busy;
+  ["#runBtn", "#runOneBtn", "#submitBtn"].forEach(s => { const b = $(s); if (b) b.disabled = !ready; });
+}
+
+/* ---------- PostgreSQL (PGlite, fichiers publiés à côté de la page) ---------- */
+let pg = null, pgVersion = "", pgError = null, pgLoading = null, busy = false;
+const PG_PARSERS = { 1082: s => s, 1114: s => s, 1184: s => s, 1083: s => s, 1700: s => Number(s), 20: s => Number(s) };
+function loadPg() {
+  if (pg || pgLoading) return pgLoading;
+  pgLoading = (async () => {
+    try {
+      const mod = await import(new URL("pglite/index.js", document.baseURI).href);
+      const [wasmBuf, dataBlob] = await Promise.all([
+        fetch(new URL("pglite/pglite.wasm", document.baseURI)).then(r => { if (!r.ok) throw new Error("pglite.wasm : " + r.status); return r.arrayBuffer(); }),
+        fetch(new URL("pglite/pglite-data.wasm", document.baseURI)).then(r => { if (!r.ok) throw new Error("pglite-data : " + r.status); return r.blob(); })
+      ]);
+      const wasmModule = await WebAssembly.compile(wasmBuf);
+      const db = await mod.PGlite.create({ wasmModule, fsBundle: dataBlob, parsers: PG_PARSERS });
+      for (const k of Object.keys(DATASETS)) await db.exec(`CREATE SCHEMA "${k}"; SET search_path TO "${k}"; ${pgDatasetSql(DATASETS[k].sql)}`);
+      await db.exec("SET search_path TO public");
+      const v = await db.query("SHOW server_version");
+      pgVersion = String(v.rows[0].server_version).split(" ")[0];
+      pg = db;
+    } catch (e) {
+      pgError = e.message || String(e);
+      if (dialect === "postgres") $("#out").innerHTML = `<div class="err"><b>PostgreSQL n'a pas pu démarrer dans cette page.</b> ${esc(pgError)}. Passez sur Snowflake ou SQLite en haut à droite.</div>`;
+    }
+    applyDialect();
+  })();
+  return pgLoading;
+}
+async function runPg(dsKey, text) {
+  const results = [];
+  await pg.exec(`BEGIN; SET LOCAL search_path TO "${dsKey}"`);
+  try {
+    let n = 0;
+    for (const s of splitStatements(text)) {
+      n++;
+      await pg.exec("SAVEPOINT atelier");
+      try {
+        const r = await pg.query(s.sql, [], { rowMode: "array" });
+        results.push({ n, sql: s.sql, columns: (r.fields || []).map(f => f.name), values: r.rows || [] });
+        await pg.exec("RELEASE SAVEPOINT atelier");
+      } catch (e) {
+        results.push({ n, sql: s.sql, error: e.message || String(e) });
+        try { await pg.exec("ROLLBACK TO SAVEPOINT atelier"); } catch (e2) {}
+      }
+    }
+  } finally { try { await pg.exec("ROLLBACK"); } catch (e) {} }
+  return results;
+}
+async function execute(dsKey, text) {
+  if (dialect !== "postgres") return runAll(dsKey, text);
+  if (!pg) { await loadPg(); if (!pg) return [{ n: 1, sql: text, error: "PostgreSQL n'est pas disponible : " + pgError }]; }
+  busy = true; updateButtons();
+  try { return await runPg(dsKey, text); } finally { busy = false; updateButtons(); }
+}
+document.querySelector(".dialect-switch:not(.view-switch)").addEventListener("click", e => {
+  const b = e.target.closest(".dsw"); if (!b || b.dataset.d === dialect) return;
+  dialect = b.dataset.d;
+  try { localStorage.setItem("atelier-sql-dialect-v2", dialect); } catch(e) {}
+  applyDialect(); if (current && isSql(current)) renderFiche();
+});
+
+/* ---------- Python (Pyodide publié sous pyodide/ ; dans un worker si possible, sinon dans la page) ---------- */
+const PY = { ready: false, mode: "", info: null, err: null, loading: null, w: null, eng: null, seq: 0, waits: new Map(), loaded: new Set() };
+const pyBase = () => new URL("pyodide/", document.baseURI).href;
+function refreshEngineLabel() {
+  if (!(current && !isSql(current))) return;
+  $("#engine").textContent = PY.ready ? `Python ${PY.info.python} · Pyodide ${PY.info.pyodide} dans votre navigateur${PY.mode === "page" ? " (sans worker)" : ""}`
+    : PY.err ? "Python indisponible" : "Python en chargement…";
+}
+function waitHello(w, ms) {
+  return new Promise((ok, ko) => {
+    const t = setTimeout(() => { try { w.terminate(); } catch(e) {} ko(new Error("le worker ne répond pas")); }, ms);
+    w.onmessage = e => { if (e.data && e.data.id === 0) { clearTimeout(t); ok(w); } };
+    w.onerror = e => { clearTimeout(t); try { w.terminate(); } catch(_) {} ko(new Error((e && e.message) || "worker refusé")); };
+  });
+}
+async function makeWorker() {
+  const url = new URL("pyodide/worker.js", document.baseURI).href;
+  try { return await waitHello(new Worker(url), 10000); }
+  catch (e1) {
+    const src = await fetch(url).then(r => { if (!r.ok) throw new Error("worker.js : " + r.status); return r.text(); });
+    return await waitHello(new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" }))), 10000);
+  }
+}
+function onWorkerMsg(e) {
+  const m = e.data || {}, w = PY.waits.get(m.id);
+  if (!w) return;
+  PY.waits.delete(m.id); if (w.t) clearTimeout(w.t);
+  m.error !== undefined ? w.ko(new Error(m.error)) : w.ok(m.result);
+}
+function killWorker() {
+  if (PY.w) { try { PY.w.terminate(); } catch(e) {} }
+  PY.w = null; PY.ready = false; PY.loaded = new Set();
+  for (const [, w] of PY.waits) { if (w.t) clearTimeout(w.t); w.ko(new Error("TIMEOUT")); }
+  PY.waits.clear();
+}
+function pyCall(msg, ms = 0) {
+  if (PY.mode === "page") {
+    const e = PY.eng;
+    return Promise.resolve().then(() =>
+      msg.type === "init" ? e.init(msg.base, msg.harness) : msg.type === "load" ? e.load(msg.pkgs) : msg.type === "prep" ? e.prep(msg.code)
+      : msg.type === "run" ? e.run(msg.code, msg.datasets, msg.setup) : e.test(msg.user, msg.sol, msg.spec, msg.datasets));
+  }
+  return new Promise((ok, ko) => {
+    if (!PY.w) { ko(new Error("Python n'est pas démarré")); return; }
+    const id = ++PY.seq;
+    const t = ms ? setTimeout(() => { PY.waits.delete(id); killWorker(); ko(new Error("TIMEOUT")); }, ms) : null;
+    PY.waits.set(id, { ok, ko, t });
+    PY.w.postMessage(Object.assign({ id }, msg));
+  });
+}
+function pyStart() {
+  if (PY.ready) return Promise.resolve();
+  if (PY.loading) return PY.loading;
+  PY.loading = (async () => {
+    PY.err = null; refreshEngineLabel();
+    const base = pyBase();
+    try {
+      try {
+        let forcePage = false; try { forcePage = localStorage.getItem("atelier-py-page") === "1"; } catch(_) {}
+        if (PY.mode === "page" || forcePage) throw new Error("mode page");
+        PY.w = await makeWorker(); PY.w.onmessage = onWorkerMsg; PY.mode = "worker";
+        PY.info = JSON.parse(await pyCall({ type: "init", base, harness: PYHARNESS }, 180000));
+      } catch (e) {
+        if (PY.mode !== "page") console.warn("Python : worker indisponible, repli dans la page :", e);
+        if (PY.w) { try { PY.w.terminate(); } catch(_) {} PY.w = null; }
+        PY.mode = "page";
+        if (!PY.eng) { PY.eng = createPyEngine(window); PY.info = JSON.parse(await PY.eng.init(base, PYHARNESS)); }
+      }
+      PY.loaded = new Set(); PY.ready = true;
+    } catch (e) { PY.err = e.message || String(e); PY.eng = null; }
+    PY.loading = null; refreshEngineLabel(); updateButtons();
+    if (PY.err && current && !isSql(current)) $("#out").innerHTML = `<div class="err"><b>Python n'a pas pu démarrer dans cette page.</b> ${esc(PY.err)}. Rechargez la page.</div>`;
+  })();
+  return PY.loading;
+}
+const needsPandas = ex => ex.piste === "pandas" || !!(ex.datasets && ex.datasets.length);
+async function pyEnsure(ex, code) {
+  await pyStart();
+  if (!PY.ready) throw new Error(PY.err || "Python indisponible");
+  if (needsPandas(ex) && !PY.loaded.has("pandas")) {
+    $("#out").innerHTML = `<div class="empty">Chargement de pandas (la première fois seulement, quelques secondes)…</div>`;
+    await pyCall({ type: "load", pkgs: ["pandas"] }, 180000); PY.loaded.add("pandas");
+  }
+  await pyCall({ type: "prep", code }, 180000);
+}
+const datasetsJson = ex => ex.datasets && ex.datasets.length ? JSON.stringify(Object.fromEntries(ex.datasets.map(k => [k, PYDATA[k]]))) : null;
+function pyGrid(t) {
+  const vals = t.values.map(r => r.map(v => v === true ? "True" : v === false ? "False" : v));
+  return grid({ columns: t.columns, values: vals });
+}
+function pyErrHtml(e) {
+  return e && e.message === "TIMEOUT"
+    ? `<div class="err"><b>Temps dépassé.</b> Le code tourne depuis trop longtemps (boucle infinie ?). Python a été arrêté et redémarrera au prochain essai.</div>`
+    : `<div class="err"><b>Python n'a pas pu exécuter le code.</b> ${esc(e && e.message || e)}</div>`;
+}
+function pyResultHtml(r) {
+  let h = "";
+  if (r.stdout) h += `<div><div class="res-head"><b>Sortie</b></div><pre class="pyout">${esc(r.stdout)}</pre></div>`;
+  if (r.error) h += `<div class="err"><b>Erreur.</b><pre class="pyerr">${esc(r.error)}</pre></div>`;
+  if (r.table) h += `<div><div class="res-head"><b>Valeur de la dernière ligne</b><span>DataFrame · ${r.table.total} ligne${r.table.total > 1 ? "s" : ""}${r.table.total > r.table.values.length ? ` (${r.table.values.length} affichées)` : ""}</span></div>${pyGrid(r.table)}</div>`;
+  if (r.value !== null && r.value !== undefined) h += `<div><div class="res-head"><b>Valeur de la dernière ligne</b></div><pre class="pyout">${esc(r.value)}</pre></div>`;
+  if (r.none_hint) h += `<div class="empty">La dernière ligne vaut <code>None</code> : si c'est l'appel de votre fonction, elle ne renvoie rien pour l'instant (il manque un <code>return</code>, ou il reste un <code>pass</code>).</div>`;
+  return h || `<div class="empty">Code exécuté, rien à afficher. Ajoutez un <code>print(...)</code> ou terminez par une expression (par exemple l'appel de votre fonction).</div>`;
+}
+async function runPy(code) {
+  const ex = current;
+  busy = true; updateButtons();
+  $("#out").innerHTML = `<div class="empty">Exécution…</div>`;
+  try {
+    await pyEnsure(ex, code + "\n" + (ex.setup || ""));
+    const r = JSON.parse(await pyCall({ type: "run", code, datasets: datasetsJson(ex), setup: ex.setup || null }, 15000));
+    $("#out").innerHTML = pyResultHtml(r);
+  } catch (e) { $("#out").innerHTML = pyErrHtml(e); }
+  finally { busy = false; updateButtons(); }
+}
+function caseHtml(c) {
+  const det = c.ok ? "" : c.hidden
+    ? `<div class="det"><span>Test caché${c.why ? " : " + esc(c.why) : ""}.</span></div>`
+    : `<div class="det">${c.call ? `<code>${esc(c.call)}</code>` : ""}${c.why && c.why !== "erreur" ? `<span>${esc(c.why)}</span>` : ""}
+        ${c.got !== undefined ? `<span>Obtenu :</span>${c.got_table ? pyGrid(c.got_table) : `<pre>${esc(c.got)}</pre>`}` : ""}
+        ${c.expected !== undefined ? `<span>Attendu :</span>${c.exp_table ? pyGrid(c.exp_table) : `<pre>${esc(c.expected)}</pre>`}` : ""}</div>`;
+  return `<li class="${c.ok ? "ok" : "ko"}"><span class="k">${c.ok ? "✓" : "✗"}</span>${esc(c.label)}${c.hidden ? " <small>(caché)</small>" : ""}${det}</li>`;
+}
+async function submitPy() {
+  const ex = current, code = editorGet();
+  busy = true; updateButtons();
+  $("#out").innerHTML = `<div class="empty">Correction en cours…</div>`;
+  let r = null, err = null;
+  try {
+    await pyEnsure(ex, code + "\n" + ex.solution + "\n" + (ex.setup || ""));
+    const spec = JSON.stringify({ fn: ex.fn, cases: ex.cases, compare: ex.compare || "exact", setup: ex.setup || null, tol: ex.tol });
+    r = JSON.parse(await pyCall({ type: "test", user: code, sol: ex.solution, spec, datasets: datasetsJson(ex) }, 30000));
+  } catch (e) { err = e; }
+  busy = false; updateButtons();
+  state.attempts[ex.id] = (state.attempts[ex.id] || 0) + 1;
+  const ok = !!(r && r.ok);
+  if (ok) { if (!state.solved[ex.id]) state.solved[ex.id] = new Date().toISOString(); showSol = true; }
+  persist(300);
+  const list = ALL.filter(x => x.piste === ex.piste), next = list[list.indexOf(ex) + 1];
+  const nextHint = !ok && (state.hintsSeen[ex.id] || 0) < ex.indices.length ? `<p>Bloqué ? Demandez l'indice ${(state.hintsSeen[ex.id] || 0) + 1} à gauche.</p>` : "";
+  let body;
+  if (err) body = `<h3>La correction n'a pas pu aller au bout</h3>${pyErrHtml(err)}`;
+  else if (r.error) body = `<h3>Votre code ne passe pas les tests</h3><pre class="pyerr">${esc(r.error)}</pre>`;
+  else body = `<h3>${ok ? `Correct : ${r.total} / ${r.total} tests passent` : `${r.passed} / ${r.total} tests passent`}</h3>
+    <ul class="cases">${r.cases.map(c => Object.assign(c, { call: (ex.cases[c.n - 1] || {}).call })).map(caseHtml).join("")}</ul>`;
+  $("#out").innerHTML = `
+    <div class="verdict ${ok ? "ok" : "ko"}">
+      ${body}
+      ${nextHint}
+      ${ok && next ? `<div class="row"><button class="btn primary" type="button" id="nextBtn" data-id="${next.id}">Exercice suivant : ${esc(next.titre)}</button></div>` : ""}
+    </div>
+    ${r && r.stdout ? `<details><summary>Ce que votre code a affiché pendant les tests</summary><pre class="pyout">${esc(r.stdout)}</pre></details>` : ""}`;
+  const nb = $("#nextBtn");
+  if (nb) nb.onclick = () => { location.hash = nb.dataset.id; };
+  renderList(); renderFiche();
+}
+function applyMode() {
+  const py = !!current && !isSql(current) && !document.body.classList.contains("on-liste");
+  document.body.classList.toggle("mode-py", py);
+  if (cm) { const want = py ? "python" : "text/x-sqlite"; if (cm.getOption("mode") !== want) { cm.setOption("mode", want); cm.setOption("indentUnit", py ? 4 : 2); cm.setOption("tabSize", py ? 4 : 2); } }
+  if (fallback) fallback.setAttribute("aria-label", py ? "Code Python" : "Requête SQL");
+  renderKeybar();
+  $("#dialecte").hidden = py; $("#pyinfo").hidden = !py;
+  if (py) { refreshEngineLabel(); pyStart(); } else applyDialect();
+  updateButtons();
+}
+
+/* ---------- moteur SQL ---------- */
+let SQL = null;
+const expectedCache = {};
+function freshDb(dsKey) { const db = new SQL.Database(); db.exec(DATASETS[dsKey].sql); return db; }
+/* Découpe le texte en instructions (gère quotes, commentaires et BEGIN…END). */
+function splitStatements(text) {
+  const out = []; let start = 0, i = 0, depth = 0, word = "";
+  const push = end => { const sql = text.slice(start, end); if (sql.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, "").trim()) out.push({ sql: sql.trim(), start: start + sql.match(/^\s*/)[0].length, end }); };
+  while (i < text.length) {
+    const c = text[i], d = text[i + 1];
+    if (c === "-" && d === "-") { const k = text.indexOf("\n", i); i = k < 0 ? text.length : k; continue; }
+    if (c === "/" && d === "*") { const k = text.indexOf("*/", i + 2); i = k < 0 ? text.length : k + 2; continue; }
+    if (c === "'" || c === '"' || c === "`" || c === "[") {
+      const close = c === "[" ? "]" : c; let k = i + 1;
+      while (k < text.length) { if (text[k] === close) { if (close !== "]" && text[k + 1] === close) { k += 2; continue; } break; } k++; }
+      i = k + 1; word = ""; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) { word += c; i++; continue; }
+    if (word) { const w = word.toUpperCase(); if (w === "BEGIN" || w === "CASE") depth++; else if (w === "END" && depth > 0) depth--; word = ""; }
+    if (c === ";" && depth === 0) { push(i + 1); start = i + 1; }
+    i++;
+  }
+  if (word) { /* fin du texte */ }
+  push(text.length);
+  return out;
+}
+/* Exécute chaque instruction séparément : une erreur n'empêche pas les suivantes. */
+function runAll(dsKey, text, dia = dialect) {
+  const db = freshDb(dsKey), results = [], sf = dia === "snowflake";
+  if (sf) SF.register(db);
+  splitStatements(text).forEach((s, idx) => {
+    const n = idx + 1;
+    let stmt = null, sql = s.sql;
+    try {
+      if (sf) {
+        sql = SF.translate(s.sql, "A");
+        try { stmt = db.prepare(sql); }
+        catch (e) {
+          // QUALIFY qui cite un alias du SELECT : seconde forme de réécriture
+          if (!SF.hasQualify(s.sql)) throw e;
+          const alt = SF.translate(s.sql, "B");
+          try { stmt = db.prepare(alt); sql = alt; } catch (e2) { throw e; }
+        }
+      } else stmt = db.prepare(sql);
+      let columns = stmt.getColumnNames(), values = [];
+      while (stmt.step()) values.push(stmt.get());
+      const keep = columns.map((c, i) => /^__qualify_\d+$/.test(c) ? -1 : i).filter(i => i >= 0);
+      if (keep.length !== columns.length) { columns = keep.map(i => columns[i]); values = values.map(v => keep.map(i => v[i])); }
+      results.push({ n, sql: s.sql, columns, values });
+    } catch (e) {
+      results.push({ n, sql: s.sql, error: e.message || String(e), translated: sf && sql !== s.sql ? sql : null });
+    } finally { if (stmt) stmt.free(); }
+  });
+  db.close();
+  return results;
+}
+function expectedFor(ex) {
+  if (!expectedCache[ex.id]) {
+    const r = runAll(ex.dataset, ex.solution, "sqlite").filter(x => x.columns && x.columns.length);
+    expectedCache[ex.id] = r[r.length - 1];
+  }
+  return expectedCache[ex.id];
+}
+function tableInfo(dsKey) {
+  const db = freshDb(dsKey);
+  const names = db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")[0].values.map(r => r[0]);
+  const out = names.map(t => {
+    const cols = db.exec(`PRAGMA table_info("${t}")`)[0].values.map(r => ({ name: r[1], type: r[2] || "", pk: r[5] }));
+    const data = db.exec(`SELECT * FROM "${t}"`)[0] || { columns: cols.map(c => c.name), values: [] };
+    return { name: t, cols, data };
+  });
+  db.close();
+  return out;
+}
+
+/* ---------- rendu des grilles ---------- */
+function grid(res, max = 500, types = null) {
+  if (!res.columns.length) return `<div class="empty">Instruction exécutée, pas de résultat à afficher.</div>`;
+  const rows = res.values.slice(0, max);
+  const head = res.columns.map((c, i) => types ? `<th class="${types[i].pk ? "pk" : ""}">${esc(c)}<small>${esc(types[i].type.toLowerCase())}${types[i].pk ? " · clé" : ""}</small></th>` : `<th>${esc(c)}</th>`).join("");
+  const body = rows.length ? rows.map(r => "<tr>" + r.map(v =>
+      v === null ? `<td class="null">NULL</td>` :
+      typeof v === "number" ? `<td class="num">${esc(Number.isInteger(v) ? v : Math.round(v * 1e6) / 1e6)}</td>` :
+      `<td>${esc(v)}</td>`).join("") + "</tr>").join("")
+    : `<tr><td class="null" colspan="${res.columns.length}">0 ligne</td></tr>`;
+  return `<div class="grid-wrap"><table class="grid"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` +
+    (res.values.length > max ? `<div class="res-head">${res.values.length - max} lignes de plus non affichées</div>` : "");
+}
+
+/* ---------- éditeur et onglets ---------- */
+let cm = null, fallback = null, current = null, tabsState = null;
+function editorGet() { return cm ? cm.getValue() : fallback.value; }
+function editorSet(v) { if (cm) { cm.setValue(v); cm.clearHistory(); } else fallback.value = v; }
+function editorSelection() {
+  if (cm) return cm.somethingSelected() ? cm.getSelection() : "";
+  return fallback.selectionEnd > fallback.selectionStart ? fallback.value.slice(fallback.selectionStart, fallback.selectionEnd) : "";
+}
+const PAIRS = { "(": ")", "[": "]", "'": "'", '"': '"' };
+function initEditor() {
+  const box = $("#editorBox");
+  if (window.CodeMirror) {
+    cm = CodeMirror(box, { mode: "text/x-sqlite", lineNumbers: true, indentUnit: 2, tabSize: 2, matchBrackets: true, lineWrapping: true,
+      extraKeys: { "Ctrl-Enter": () => runCurrent(), "Cmd-Enter": () => runCurrent(), "Shift-Ctrl-Enter": () => run(), "Shift-Cmd-Enter": () => run(), "Ctrl-Alt-Enter": () => submit(), "Cmd-Alt-Enter": () => submit(),
+        Tab: c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection(" ".repeat(c.getOption("indentUnit"))) },
+      autoCloseBrackets: "()[]''\"\"" });
+    // Sélection + ( [ ' " : entoure la sélection au lieu de la remplacer
+    const wrapKeys = {};
+    for (const [o, c] of Object.entries(PAIRS)) wrapKeys["'" + o + "'"] = ed => {
+      if (!ed.somethingSelected()) return CodeMirror.Pass;
+      ed.replaceSelections(ed.getSelections().map(s => o + s + c), "around");
+    };
+    cm.addKeyMap(wrapKeys);
+    cm.on("change", onEdit);
+  } else {
+    fallback = document.createElement("textarea");
+    fallback.className = "fallback"; fallback.id = "sqlInput"; fallback.spellcheck = false;
+    fallback.setAttribute("aria-label", "Requête SQL");
+    fallback.addEventListener("input", onEdit);
+    fallback.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); e.altKey ? submit() : e.shiftKey ? run() : runCurrent(); }
+      if (PAIRS[e.key] && fallback.selectionEnd > fallback.selectionStart) {
+        e.preventDefault(); const s = fallback.selectionStart, en = fallback.selectionEnd;
+        fallback.setRangeText(e.key + fallback.value.slice(s, en) + PAIRS[e.key], s, en, "select"); onEdit(); return;
+      }
+      if (e.key === "Tab") { e.preventDefault(); const s = fallback.selectionStart; fallback.setRangeText(current && !isSql(current) ? "    " : "  ", s, fallback.selectionEnd, "end"); onEdit(); }
+    });
+    box.appendChild(fallback);
+  }
+}
+let suppress = false;
+function onEdit() {
+  if (suppress || !current || !tabsState) return;
+  tabsState.tabs[tabsState.active].sql = editorGet();
+  state.drafts[current.id] = tabsState;
+  persist(2500);
+}
+const tabWord = () => current && !isSql(current) ? "Script " : "Requête ";
+function starter(ex) {
+  if (!isSql(ex)) return ex.starter;
+  const t = tableInfo(ex.dataset).map(x => x.name);
+  return `-- ${ex.titre}\n-- Tables : ${t.join(", ")}\n\nSELECT *\nFROM ${t[t.length - 1]}\nLIMIT 10;\n`;
+}
+function loadDrafts(ex) {
+  tabsState = state.drafts[ex.id] ? JSON.parse(JSON.stringify(state.drafts[ex.id])) : { tabs: [{ name: (isSql(ex) ? "Requête" : "Script") + " 1", sql: starter(ex) }], active: 0 };
+  if (tabsState.active >= tabsState.tabs.length) tabsState.active = 0;
+  renderTabs();
+  suppress = true; editorSet(tabsState.tabs[tabsState.active].sql); suppress = false;
+}
+function renderTabs() {
+  const el = $("#tabs");
+  el.innerHTML = tabsState.tabs.map((t, i) =>
+    `<button class="tab" type="button" role="tab" aria-selected="${i === tabsState.active}" data-i="${i}">${esc(t.name)}${tabsState.tabs.length > 1 ? `<span class="x" data-close="${i}" title="Fermer l'onglet" aria-label="Fermer ${esc(t.name)}">×</span>` : ""}</button>`
+  ).join("") + (tabsState.tabs.length < 6 ? `<button class="tab add" type="button" id="addTab" title="Nouvel onglet">+ Onglet</button>` : "");
+}
+function addTab(sql, name) {
+  let k = tabsState.tabs.length + 1;
+  const used = new Set(tabsState.tabs.map(t => t.name));
+  while (used.has(tabWord() + k)) k++;
+  tabsState.tabs.push({ name: name || tabWord() + k, sql: sql ?? "" });
+  switchTab(tabsState.tabs.length - 1);
+}
+function switchTab(i) {
+  tabsState.active = i; renderTabs();
+  suppress = true; editorSet(tabsState.tabs[i].sql); suppress = false;
+  state.drafts[current.id] = tabsState; persist(2500);
+  if (cm) cm.focus();
+}
+$("#tabs").addEventListener("click", e => {
+  const close = e.target.closest("[data-close]");
+  if (close) {
+    e.stopPropagation();
+    const i = +close.dataset.close;
+    tabsState.tabs.splice(i, 1);
+    if (tabsState.active >= tabsState.tabs.length || tabsState.active > i) tabsState.active = Math.max(0, tabsState.active - 1);
+    switchTab(tabsState.active); return;
+  }
+  if (e.target.closest("#addTab")) { addTab(""); return; }
+  const t = e.target.closest(".tab[data-i]");
+  if (t) switchTab(+t.dataset.i);
+});
+
+/* ---------- barre de symboles (tactile) ---------- */
+const KEYS_PY = ["⇥", "⇤", "( )", "[ ]", "{ }", ":", "\" \"", "' '", "_", "=", ".", ",", "#", "+", "-", "*", "<", ">", "←", "→"];
+const KEYS_SQL = ["( )", "' '", ",", ";", "*", "=", "<", ">", "_", ".", "%", "|", "⇥", "←", "→"];
+let keybarFor = "";
+function renderKeybar() {
+  const py = !!current && !isSql(current), k = py ? "py" : "sql";
+  if (keybarFor === k) return; keybarFor = k;
+  $("#keybar").innerHTML = (py ? KEYS_PY : KEYS_SQL).map(x => `<button type="button" tabindex="-1" class="${/^[⇥⇤←→]$/.test(x) ? "w" : ""}" data-k="${esc(x)}">${esc(x === "⇥" ? "⇥ Tab" : x === "⇤" ? "⇤" : x.replace(" ", ""))}</button>`).join("");
+}
+function typeKey(k) {
+  if (cm) {
+    if (k === "⇥") cm.somethingSelected() ? cm.execCommand("indentMore") : cm.replaceSelection(" ".repeat(cm.getOption("indentUnit")));
+    else if (k === "⇤") cm.execCommand("indentLess");
+    else if (k === "←") cm.execCommand("goCharLeft");
+    else if (k === "→") cm.execCommand("goCharRight");
+    else if (k.length === 3 && k[1] === " ") {               // paire : entoure la sélection ou place le curseur entre les deux
+      const sel = cm.getSelection(); cm.replaceSelection(k[0] + sel + k[2], "end");
+      if (!sel) cm.execCommand("goCharLeft");
+    } else cm.replaceSelection(k);
+    cm.focus();
+  } else if (fallback) {
+    const s0 = fallback.selectionStart, e0 = fallback.selectionEnd;
+    if (k === "←" || k === "→") { const p = Math.max(0, s0 + (k === "←" ? -1 : 1)); fallback.setSelectionRange(p, p); }
+    else { const t = k === "⇥" ? "    " : k === "⇤" ? "" : k.length === 3 && k[1] === " " ? k[0] + k[2] : k;
+      fallback.setRangeText(t, s0, e0, "end"); if (t.length === 2 && k.length === 3) fallback.setSelectionRange(s0 + 1, s0 + 1); onEdit(); }
+    fallback.focus();
+  }
+}
+// pointerdown sans défaut : l'éditeur garde le focus, le clavier de l'iPad reste ouvert
+$("#keybar").addEventListener("pointerdown", e => { if (e.target.closest("button")) e.preventDefault(); });
+$("#keybar").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) typeKey(b.dataset.k); });
+if ((navigator.maxTouchPoints || 0) > 0 || window.matchMedia("(pointer:coarse)").matches) document.body.classList.add("touch");
+
+/* ---------- liste et fiche ---------- */
+function renderList() {
+  const solved = ALL.filter(x => state.solved[x.id]).length;
+  $("#progTxt").textContent = `${solved} / ${ALL.length} résolus`;
+  $("#progBar").style.width = (100 * solved / ALL.length) + "%";
+  $("#exoList").innerHTML = ALL.map((x, i) => {
+    const cls = state.solved[x.id] ? "done" : state.attempts[x.id] ? "tried" : "";
+    return `<button class="exo-btn ${cls}" type="button" data-id="${x.id}" aria-current="${current && current.id === x.id}"><span class="st" aria-hidden="true"></span><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(x.titre)}</button>`;
+  }).join("");
+  if (document.body.classList.contains("on-liste")) renderListePage();
+}
+function renderListePage() {
+  const list = ALL.filter(x => x.piste === piste);
+  const solved = list.filter(x => state.solved[x.id]).length;
+  $("#listeProg").textContent = `${solved} / ${list.length} résolus`;
+  $("#pistes").innerHTML = PISTES.map(p => { const l = ALL.filter(x => x.piste === p.k), n = l.filter(x => state.solved[x.id]).length;
+    return `<button type="button" class="piste" role="tab" data-p="${p.k}" aria-selected="${p.k === piste}">${esc(p.nom)}<small>${n}/${l.length}</small></button>`; }).join("") + `<span class="bientot">${esc(BIENTOT)}</span>`;
+  $("#pisteIntro").textContent = (PISTES.find(p => p.k === piste) || {}).intro || "";
+  $("#listeBody").innerHTML = list.map((x, i) => {
+    const n = state.attempts[x.id] || 0;
+    const st = state.solved[x.id] ? `<span class="stt done">✓ Résolu</span>` : n ? `<span class="stt tried">Tenté (${n} essai${n > 1 ? "s" : ""})</span>` : `<span class="stt">À faire</span>`;
+    return `<tr data-id="${x.id}" tabindex="0"><td class="n">${String(i + 1).padStart(2, "0")}</td><td class="t">${esc(x.titre)}</td><td class="c-notion">${esc(x.notion || "")}</td><td><span class="tag ${esc(x.niveau)}">${esc(x.niveau)}</span></td><td>${st}</td></tr>`;
+  }).join("");
+}
+$("#listeBody").addEventListener("click", e => { const r = e.target.closest("tr[data-id]"); if (r) location.hash = r.dataset.id; });
+$("#listeBody").addEventListener("keydown", e => { const r = e.target.closest("tr[data-id]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); location.hash = r.dataset.id; } });
+$("#listBtn").addEventListener("click", () => { location.hash = "liste"; });
+$("#pistes").addEventListener("click", e => { const b = e.target.closest(".piste"); if (!b) return; piste = b.dataset.p;
+  try { localStorage.setItem("atelier-piste", piste); } catch(_) {} renderListePage(); });
+$("#exoList").addEventListener("click", e => { const b = e.target.closest(".exo-btn"); if (b) location.hash = b.dataset.id; });
+
+const PG_TYPES = { "employees.hire_date": "date", "orders.order_date": "date", "orders.amount": "numeric(10,2)", "logins.login_ts": "timestamp" };
+let showSol = false, askSol = false;
+const hintsHidden = new Set();
+function renderFiche() {
+  if (!isSql(current)) return renderFichePy();
+  const ex = current, tables = tableInfo(ex.dataset);
+  const seen = state.hintsSeen[ex.id] || 0;
+  const solved = state.solved[ex.id];
+  const tablesHtml = tables.map((t, i) => `
+    <details class="tbl" open>
+      <summary><span class="tname">${esc(t.name)}</span><span class="tcols">${t.data.values.length} lignes</span></summary>
+      <div class="tbl-body">
+        <div class="data-grid">${grid(t.data, 500, dialect === "postgres" ? t.cols.map(c => Object.assign({}, c, { type: PG_TYPES[t.name + "." + c.name] || c.type })) : t.cols)}</div>
+      </div>
+    </details>`).join("");
+  const solText = solutionFor(ex);
+  const hidden = hintsHidden.has(ex.id);
+  const hints = hidden ? "" : ex.indices.slice(0, seen).map((h, i) => `<div class="hint"><b>Indice ${i + 1}.</b> ${esc(h)}</div>`).join("");
+  const solBlock = showSol ? `
+    <div class="solution">
+      <div class="section-label">Solution de référence (${solutionDialect(ex)})</div>
+      <pre>${esc(solText)}</pre>
+      <div class="row"><button class="btn" type="button" id="solToTab">Ouvrir dans un nouvel onglet</button><button class="btn ghost" type="button" id="solHide">Masquer la solution</button></div>
+      <div class="expl">${ex.explication}</div>
+    </div>` : askSol ? `
+    <div class="confirm"><span>Afficher la solution et l'explication ? Essayez au moins un indice avant.</span>
+      <div class="row"><button class="btn primary" type="button" id="solYes">Afficher</button><button class="btn ghost" type="button" id="solNo">Annuler</button></div></div>` : "";
+  $("#ficheBody").innerHTML = `
+    <div class="fiche-head">
+      <div class="tags"><span class="tag ${ex.niveau}">${ex.niveau}</span>${solved || showSol ? `<span class="tag">${esc(ex.notion)}</span>` : ""}${solved ? `<span class="tag Facile">Résolu</span>` : ""}</div>
+      <h2>${esc(ex.titre)}</h2>
+    </div>
+    <div class="enonce">${ex.enonce}</div>
+    <div class="attendu">Colonnes attendues, dans cet ordre : ${ex.colonnes.map(c => `<code>${esc(c)}</code>`).join(", ")}.<br>
+      <span class="order-flag">${ex.ordered ? "<b>L'ordre des lignes est vérifié.</b>" : "L'ordre des lignes n'est pas vérifié."} Les noms de colonnes sont libres, les nombres sont comparés à 0,01 près.</span></div>
+    <div class="tables"><div class="section-label">Données (${tables.length} table${tables.length > 1 ? "s" : ""})</div>${tablesHtml}</div>
+    <div class="aide">
+      ${hints}
+      <div class="row">
+        ${seen < ex.indices.length ? `<button class="btn" type="button" id="hintBtn">Indice ${seen + 1} / ${ex.indices.length}</button>` : ""}
+        ${seen > 0 || showSol ? `<button class="btn ghost" type="button" id="resetExo">Recommencer cet exo</button>` : ""}
+        ${seen > 0 ? `<button class="btn ghost" type="button" id="hintToggle">${hidden ? `Réafficher les indices vus (${seen})` : "Masquer les indices"}</button>` : ""}
+        ${!showSol && !askSol ? `<button class="btn ghost" type="button" id="solBtn">Voir la solution</button>` : ""}
+      </div>
+      ${solBlock}
+    </div>`;
+}
+function aideHtml(ex) {
+  const seen = state.hintsSeen[ex.id] || 0, hidden = hintsHidden.has(ex.id), solText = solutionFor(ex);
+  const hints = hidden ? "" : ex.indices.slice(0, seen).map((h, i) => `<div class="hint"><b>Indice ${i + 1}.</b> ${esc(h)}</div>`).join("");
+  const solBlock = showSol ? `
+    <div class="solution">
+      <div class="section-label">Solution de référence (${solutionDialect(ex)})</div>
+      <pre>${esc(solText)}</pre>
+      <div class="row"><button class="btn" type="button" id="solToTab">Ouvrir dans un nouvel onglet</button><button class="btn ghost" type="button" id="solHide">Masquer la solution</button></div>
+      <div class="expl">${ex.explication}</div>
+    </div>` : askSol ? `
+    <div class="confirm"><span>Afficher la solution et l'explication ? Essayez au moins un indice avant.</span>
+      <div class="row"><button class="btn primary" type="button" id="solYes">Afficher</button><button class="btn ghost" type="button" id="solNo">Annuler</button></div></div>` : "";
+  return `<div class="aide">
+      ${hints}
+      <div class="row">
+        ${seen < ex.indices.length ? `<button class="btn" type="button" id="hintBtn">Indice ${seen + 1} / ${ex.indices.length}</button>` : ""}
+        ${seen > 0 || showSol ? `<button class="btn ghost" type="button" id="resetExo">Recommencer cet exo</button>` : ""}
+        ${seen > 0 ? `<button class="btn ghost" type="button" id="hintToggle">${hidden ? `Réafficher les indices vus (${seen})` : "Masquer les indices"}</button>` : ""}
+        ${!showSol && !askSol ? `<button class="btn ghost" type="button" id="solBtn">Voir la solution</button>` : ""}
+      </div>
+      ${solBlock}
+    </div>`;
+}
+function renderFichePy() {
+  const ex = current, solved = state.solved[ex.id];
+  const ds = (ex.datasets || []).map(k => {
+    const d = PYDATA[k];
+    return `<details class="tbl" open>
+      <summary><span class="tname">${esc(k)}</span><span class="tcols">${d.rows.length} lignes · ${esc(d.titre)}</span></summary>
+      <div class="tbl-body"><div class="data-grid">${grid({ columns: d.columns, values: d.rows }, 500, d.columns.map(c => ({ type: (d.dates || []).includes(c) ? "datetime64" : "", pk: false })))}</div></div>
+    </details>`; }).join("");
+  const vis = ex.cases.filter(c => !c.hidden), nh = ex.cases.length - vis.length;
+  const df = (ex.compare || "").startsWith("df");
+  $("#ficheBody").innerHTML = `
+    <div class="fiche-head">
+      <div class="tags"><span class="tag">${esc((PISTES.find(p => p.k === ex.piste) || {}).nom || "Python")}</span><span class="tag ${ex.niveau}">${ex.niveau}</span>${solved || showSol ? `<span class="tag">${esc(ex.notion)}</span>` : ""}${solved ? `<span class="tag Facile">Résolu</span>` : ""}</div>
+      <h2>${esc(ex.titre)}</h2>
+    </div>
+    <div class="enonce">${ex.enonce}</div>
+    <div class="attendu">À écrire : <code>${esc(ex.fn)}</code>. La correction l'appelle sur ${ex.cases.length} cas${nh ? ` (dont ${nh} caché${nh > 1 ? "s" : ""})` : ""} et compare au résultat de la solution de référence.<br>
+      <span class="order-flag">${df ? "Le DataFrame renvoyé doit avoir <b>exactement ces colonnes, dans cet ordre</b> ; l'ordre des lignes est vérifié, l'index est ignoré, les nombres à virgule sont comparés à 0,01 près." : "Le résultat doit être identique (même type : liste, tuple, dict…). Dans les tests, <code>f</code> désigne votre fonction."}</span></div>
+    ${ds ? `<div class="tables"><div class="section-label">Données (déjà chargées en DataFrame sous ces noms)</div>${ds}</div>` : ""}
+    <div class="tables"><div class="section-label">Tests visibles</div>
+      <ol class="tests-list">${vis.map(c => `<li>${esc(c.label)}<br><code>${esc(c.call.length > 220 ? c.call.slice(0, 220) + " …" : c.call)}</code></li>`).join("")}</ol></div>
+    ${aideHtml(ex)}`;
+}
+$("#fiche").addEventListener("click", e => {
+  const id = e.target.id;
+  if (id === "hintBtn") { hintsHidden.delete(current.id); state.hintsSeen[current.id] = (state.hintsSeen[current.id] || 0) + 1; persist(); renderFiche(); }
+  else if (id === "hintToggle") { hintsHidden.has(current.id) ? hintsHidden.delete(current.id) : hintsHidden.add(current.id); renderFiche(); }
+  else if (id === "solHide") { showSol = false; renderFiche(); }
+  else if (id === "resetExo") { state.hintsSeen[current.id] = 0; hintsHidden.delete(current.id); showSol = false; askSol = false; persist(300); renderFiche(); }
+  else if (id === "solBtn") { askSol = true; renderFiche(); }
+  else if (id === "solYes") { askSol = false; showSol = true; renderFiche(); }
+  else if (id === "solNo") { askSol = false; renderFiche(); }
+  else if (id === "solToTab") { addTab(solutionFor(current) + "\n", "Solution"); }
+});
+
+function openExo(id) {
+  const ex = ALL.find(x => x.id === id) || ALL[0];
+  if (current && current.id === ex.id) { applyMode(); return; }
+  current = ex; showSol = !!state.solved[ex.id]; askSol = false;
+  if (ex.piste !== piste) { piste = ex.piste; try { localStorage.setItem("atelier-piste", piste); } catch(_) {} }
+  applyMode();
+  renderList(); renderFiche(); loadDrafts(ex);
+  $("#fiche").scrollTop = 0;
+  $("#out").innerHTML = isSql(ex) ? `<div class="empty">Écrivez une requête puis <b>Exécuter</b> pour voir le résultat, ou <b>Soumettre</b> pour la faire corriger.</div>`
+    : `<div class="empty">Écrivez votre fonction puis <b>Exécuter</b> pour l'essayer (la valeur de la dernière ligne s'affiche), ou <b>Soumettre</b> pour lancer les tests.${PY.ready ? "" : " Python démarre (quelques secondes la première fois)…"}</div>`;
+  const btn = document.querySelector(`.exo-btn[data-id="${ex.id}"]`);
+  if (btn) btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+/* ---------- exécuter / soumettre ---------- */
+function resultBlocks(results) {
+  return results.map(r => r.error
+    ? `<div class="err"><b>Erreur dans la requête ${r.n}.</b> ${esc(r.error)}${r.translated ? `<details class="translated"><summary>Voir la requête traduite pour SQLite</summary><pre>${esc(r.translated)}</pre></details>` : ""}</div>`
+    : `<div><div class="res-head"><b>Requête ${r.n}</b><span>${r.columns.length ? `${r.values.length} ligne${r.values.length > 1 ? "s" : ""}` : ""}</span><code>${esc(r.sql.replace(/\s+/g, " ").slice(0, 90))}</code></div>${grid(r)}</div>`
+  ).join("");
+}
+function cursorStatement() {
+  const text = editorGet();
+  const pos = cm ? cm.indexFromPos(cm.getCursor()) : fallback.selectionStart;
+  const parts = splitStatements(text);
+  return (parts.find(p => pos >= p.start && pos <= p.end) || parts.filter(p => p.start <= pos).pop() || parts[0] || { sql: "" }).sql;
+}
+async function runCurrent() {
+  if (current && !isSql(current)) { if (busy) return; const t = editorSelection() || editorGet(); if (!t.trim()) { $("#out").innerHTML = `<div class="empty">L'onglet est vide.</div>`; return; } return runPy(t); }
+  if (!SQL || !current || busy) return;
+  const text = editorSelection() || cursorStatement();
+  if (!text.trim()) { $("#out").innerHTML = `<div class="empty">Placez le curseur dans une requête.</div>`; return; }
+  $("#out").innerHTML = resultBlocks(await execute(current.dataset, text));
+}
+async function run() {
+  if (current && !isSql(current)) return runCurrent();
+  if (!SQL || !current || busy) return;
+  const text = editorSelection() || editorGet();
+  if (!text.trim()) { $("#out").innerHTML = `<div class="empty">L'onglet est vide.</div>`; return; }
+  const results = await execute(current.dataset, text);
+  $("#out").innerHTML = results.length ? resultBlocks(results) : `<div class="empty">Aucune instruction trouvée (seulement des commentaires ?).</div>`;
+}
+async function submit() {
+  if (current && !isSql(current)) { if (!busy) return submitPy(); return; }
+  if (!SQL || !current || busy) return;
+  const ex = current, text = editorGet();
+  const results = await execute(ex.dataset, text);
+  const last = results[results.length - 1];
+  const errs = last && last.error ? [last] : [];
+  const sel = last && last.columns && last.columns.length ? [last] : [];
+  state.attempts[ex.id] = (state.attempts[ex.id] || 0) + 1;
+  let verdict;
+  if (errs.length) verdict = { ok: false, titre: "La requête ne s'exécute pas", detail: errs[0].error };
+  else if (!sel.length) verdict = { ok: false, titre: "Aucun résultat à corriger", detail: "La dernière requête de l'onglet doit être un SELECT (ou un WITH … SELECT)." };
+  else verdict = compareResults(sel[sel.length - 1], expectedFor(ex), ex.ordered);
+  if (verdict.ok) { if (!state.solved[ex.id]) state.solved[ex.id] = new Date().toISOString(); showSol = true; }
+  persist(300);
+  const exp = expectedFor(ex);
+  const sqlList = ALL.filter(x => x.piste === "sql"), next = sqlList[sqlList.findIndex(x => x.id === ex.id) + 1];
+  const nextHint = !verdict.ok && (state.hintsSeen[ex.id] || 0) < ex.indices.length ? `<p>Bloqué ? Demandez l'indice ${ (state.hintsSeen[ex.id] || 0) + 1 } à gauche.</p>` : "";
+  $("#out").innerHTML = `
+    <div class="verdict ${verdict.ok ? "ok" : "ko"}">
+      <h3>${esc(verdict.titre)}</h3>
+      <p>${esc(verdict.detail)}</p>
+      ${verdict.lignes ? `<ul>${verdict.lignes.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+      ${nextHint}
+      <div class="row">
+        ${verdict.ok && next ? `<button class="btn primary" type="button" id="nextBtn" data-id="${next.id}">Exercice suivant : ${esc(next.titre)}</button>` : ""}
+        ${!verdict.ok ? `<button class="btn" type="button" id="showExp">Comparer avec le résultat attendu</button>` : ""}
+      </div>
+      <div id="expBox" hidden></div>
+    </div>
+    ${sel.length ? `<div><div class="res-head"><b>Votre résultat</b><span>${sel[sel.length - 1].values.length} lignes</span></div>${grid(sel[sel.length - 1])}</div>` : ""}`;
+  const sb = $("#showExp");
+  if (sb) sb.onclick = () => { const b = $("#expBox"); b.innerHTML = `<div class="res-head"><b>Résultat attendu</b><span>${exp.values.length} lignes</span></div>` + grid(exp); b.hidden = !b.hidden; };
+  const nb = $("#nextBtn");
+  if (nb) nb.onclick = () => { location.hash = nb.dataset.id; };
+  renderList(); renderFiche();
+}
+// après une exécution, si les résultats sont sous le bord visible du poste, on les fait remonter
+function revealOut() { const p = $(".poste"), o = $("#out"); if (!p || !o || p.scrollHeight <= p.clientHeight + 2) return;
+  const pr = p.getBoundingClientRect(), or = o.getBoundingClientRect();
+  if (or.top > pr.bottom - 60) p.scrollTo({ top: p.scrollTop + or.top - pr.top - 40, behavior: "smooth" }); }
+{ const _r = run, _c = runCurrent, _s = submit;
+  run = async () => { await _r(); revealOut(); }; runCurrent = async () => { await _c(); revealOut(); }; submit = async () => { await _s(); revealOut(); }; }
+$("#runBtn").addEventListener("click", run);
+$("#runOneBtn").addEventListener("click", runCurrent);
+$("#submitBtn").addEventListener("click", submit);
+// Ctrl/⌘ + Entrée intercepté au plus tôt (phase de capture) : sur iPad avec clavier physique,
+// l'éditeur ne reçoit pas toujours le raccourci et le système peut ouvrir son menu (Coller…).
+window.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || !(e.key === "Enter" || e.keyCode === 13)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.repeat) return;
+  e.altKey ? submit() : e.shiftKey ? run() : runCurrent();
+}, true);
+
+/* ---------- panneaux redimensionnables ---------- */
+function initSplitters() {
+  const LKEY = "atelier-sql-layout";
+  let lay = { lw: 50, eh: 300 };
+  try { Object.assign(lay, JSON.parse(localStorage.getItem(LKEY) || "{}")); } catch(e) {}
+  const save = () => { try { localStorage.setItem(LKEY, JSON.stringify(lay)); } catch(e) {} };
+  const bench = $(".bench"), hs = $("#hsplit"), vs = $("#vsplit");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const maxLw = () => { const w = bench.clientWidth; return w ? clamp((w - hs.offsetWidth - 340) / w * 100, 20, 80) : 80; };
+  const setLw = p => { lay.lw = clamp(p, 20, maxLw()); bench.style.setProperty("--lw", lay.lw + "%"); if (cm) cm.refresh(); };
+  const narrow = window.matchMedia("(max-width:760px)");
+  const maxEh = () => {
+    // Écran étroit (iPad portrait, téléphone) : la page défile, la hauteur du poste suit l'éditeur,
+    // donc on borne par la fenêtre seule (sinon la limite dépend de la taille actuelle et la poignée reste bloquée).
+    if (narrow.matches) return Math.max(160, Math.round(window.innerHeight * 0.8));
+    // Grand écran : l'éditeur peut remplir toute la hauteur visible du poste (le poste défile pour montrer boutons et résultats).
+    const p = $(".poste"); const other = $("#tabs").offsetHeight + $("#vsplit").offsetHeight + 8;
+    return Math.max(200, (p.clientHeight || window.innerHeight - 60) - other); };
+  const setEh = h => { lay.eh = clamp(h, 100, maxEh()); if (cm) cm.setSize(null, lay.eh); else if (fallback) fallback.style.height = lay.eh + "px"; };
+  setLw(lay.lw); setEh(lay.eh);
+  // affichage : énoncé seul, les deux, ou éditeur seul
+  const setView = v => { lay.view = ["fiche", "both", "poste"].includes(v) ? v : "both"; delete lay.focus;
+    bench.classList.toggle("v-fiche", lay.view === "fiche"); bench.classList.toggle("v-poste", lay.view === "poste");
+    document.querySelectorAll(".vsw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === lay.view)));
+    if (cm && lay.view !== "fiche") setTimeout(() => cm.refresh(), 0); };
+  setView(lay.view || (lay.focus ? "poste" : "both"));
+  $(".view-switch").addEventListener("click", e => { const b = e.target.closest(".vsw"); if (b) { setView(b.dataset.v); save(); } });
+  function drag(el, kind, onMove) {
+    // iOS Safari : empêcher le défilement de la page pendant le glissé au doigt
+    el.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
+    el.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+    el.addEventListener("pointerdown", e => {
+      if (e.button > 0) return;
+      // pas de setPointerCapture (capricieux sous iPadOS dans une iframe) : on écoute la fenêtre
+      e.preventDefault(); el.classList.add("drag");
+      document.body.classList.add("resizing", kind);
+      // bornes figées au début du glissé : la taille de la page ne peut pas « courir » pendant le geste
+      const start = { x: e.clientX, y: e.clientY, eh: lay.eh, lw: lay.lw, moved: false, maxEh: maxEh() };
+      // un simple toucher ne change rien : on attend un vrai glissé de quelques pixels ; une mise à jour par image
+      let last = null, raf = 0;
+      const move = ev => { ev.preventDefault();
+        if (!start.moved && Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) < 6) return; start.moved = true;
+        last = { clientX: ev.clientX, clientY: ev.clientY };
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (last) onMove(last, start); }); };
+      const up = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; if (last) onMove(last, start); } window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+        el.classList.remove("drag"); document.body.classList.remove("resizing", kind); save(); };
+      window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    });
+  }
+  if (false) drag(hs, "col", (ev, s) => { const w = bench.getBoundingClientRect().width || 1; setLw(s.lw + (ev.clientX - s.x) / w * 100); });
+  drag(vs, "row", (ev, s) => setEh(Math.min(s.eh + ev.clientY - s.y, s.maxEh)));
+  // rotation de l'iPad / redimensionnement : on re-borne la hauteur de l'éditeur
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { setLw(lay.lw); setEh(lay.eh); }, 150); });
+  hs.addEventListener("dblclick", () => { setLw(50); save(); });
+  vs.addEventListener("dblclick", () => { setEh(300); save(); });
+  hs.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setLw(lay.lw + (e.key === "ArrowLeft" ? -3 : 3)); save(); } });
+  vs.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setEh(lay.eh + (e.key === "ArrowUp" ? -30 : 30)); save(); } });
+}
+
+/* ---------- démarrage ---------- */
+function route() {
+  const h = (location.hash || "").slice(1);
+  const liste = !h || h === "liste" || !ALL.some(x => x.id === h);
+  document.body.classList.toggle("on-liste", liste); $("#liste").hidden = !liste;
+  $("#listBtn").setAttribute("aria-pressed", String(liste));
+  if (liste) { document.body.classList.remove("mode-py"); renderList(); return; }
+  openExo(h); if (cm) setTimeout(() => cm.refresh(), 0);
+}
+initEditor();
+initSplitters();
+// Apple (Mac, iPad) : afficher ⌘ au lieu de Ctrl dans les raccourcis
+if (/Mac|iPad|iPhone/.test(navigator.platform || "") || /Macintosh|iPad/.test(navigator.userAgent)) {
+  document.querySelectorAll(".toolbar kbd").forEach(k => { k.textContent = k.textContent.replace("Ctrl", "⌘"); });
+  const inf = $(".toolbar .info"); if (inf) inf.insertAdjacentHTML("beforeend", " Raccourcis : <b>⌘ Entrée</b> exécute, avec <b>Maj</b> tout exécuter, avec <b>Alt</b> soumettre.");
+}
+window.addEventListener("hashchange", route);
+initSqlJs().then(S => {
+  SQL = S;
+  const v = new SQL.Database(); sqliteVersion = v.exec("select sqlite_version()")[0].values[0][0]; v.close(); applyDialect();
+  updateButtons();
+  route();
+  connectDb();
+}).catch(e => {
+  $("#engine").textContent = "SQLite indisponible";
+  $("#ficheBody").innerHTML = `<div class="err"><b>Le moteur SQL n'a pas démarré.</b> ${esc(e.message || e)}. Rechargez la page.</div>`;
+});
+})();
+</script>

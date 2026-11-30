@@ -1,0 +1,19 @@
+/* v48 : mots-clés → réflexe */
+.mk-list{display:flex;flex-direction:column;gap:6px}
+.mk-g{margin-top:12px}
+details.mk{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px}
+details.mk[open]{border-color:var(--accent);padding-bottom:10px}
+details.mk>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;touch-action:manipulation}
+details.mk>summary::-webkit-details-marker{display:none}
+.mk-k{font-weight:600}
+.mk-o{font:600 .84rem var(--f-mono);color:var(--accent);text-align:right}
+.mk-w{white-space:nowrap}
+.mk-list.quiz details.mk:not([open]) .mk-o{font-size:0;background:var(--sunk);border:1px dashed var(--line);border-radius:6px;width:7em;text-align:center}
+.mk-list.quiz details.mk:not([open]) .mk-o::after{content:"? touche pour voir";font:500 .78rem var(--f-body);color:var(--muted)}
+details.mk pre{margin:4px 0 8px}
+/* v49 : barre de mots-clés tactiles retirée (trop de place sur iPad), barre d'actions compacte */
+#kwbar{display:none!important}
+.poste>.toolbar{padding:6px 10px;gap:6px}
+body.mode-notion .poste>.toolbar{flex-wrap:nowrap}
+body.mode-notion .np-size button{height:34px;min-width:0;padding:4px 10px;font-size:.88rem}
+body.mode-notion #submitBtn{padding:5px 12px}

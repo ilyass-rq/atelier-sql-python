@@ -1,0 +1,39 @@
+/* v43 : SQL pas à pas */
+body.mode-notion #dialecte,body.mode-notion #histBtn{display:none!important}
+.np-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.np-head h2{flex-basis:100%;margin:2px 0 0}
+.np-num{font:600 .74rem var(--f-body);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.np-lecon{font-size:1.02rem;line-height:1.5;margin:8px 0 12px}
+.np-table .grid-wrap{max-height:none}
+.np-bloc{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.np-aide{font-size:.86rem;color:var(--muted);margin:4px 0 8px}
+.np-enonce{font-size:.98rem;margin:6px 0}
+.np-essais{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:8px}
+.np-essais li{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.np-essais li.ok span{color:var(--muted);text-decoration:line-through}
+.np-check{flex:0 0 26px;height:26px;border:2px solid var(--line);border-radius:7px;background:var(--panel);color:var(--accent-ink);font-weight:700;cursor:pointer;touch-action:manipulation}
+.np-check[aria-pressed="true"]{background:var(--good);border-color:var(--good)}
+.np-nav{justify-content:space-between;margin-top:16px}
+.np-live{font-size:.8rem;color:var(--good);font-weight:600;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.np-live .dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.np-err{font-size:.84rem;color:var(--hint);background:var(--hint-soft);border-radius:6px;padding:6px 10px;margin-bottom:6px}
+.np-old{opacity:.45}
+table.grid td.chg{background:#fff1b8!important;transition:background 1.5s}
+@media (prefers-color-scheme:dark){table.grid td.chg{background:#5a4a12!important}}
+/* résultat juste sous l'éditeur, éditeur court : on voit la requête et le résultat en même temps (iPad) */
+body.mode-notion .poste>.tabs{order:0}
+body.mode-notion .poste>.editor{order:1}
+body.mode-notion .poste>.vsplit{order:2;height:26px}
+body.mode-notion .poste>.vsplit::before{width:72px;height:6px;border-radius:3px}
+body.mode-notion .poste>.out{order:3;min-height:0;padding-top:8px}
+body.mode-notion .poste>.keybar{order:4}
+body.mode-notion .poste>.toolbar{order:5}
+/* v47 : éditeur redimensionnable (poignée + boutons) */
+.np-size{display:none;gap:6px;margin-left:auto}
+body.mode-notion .np-size{display:flex}
+.np-size button{min-width:44px;height:40px;font-size:1.05rem;touch-action:manipulation}
+body.mode-notion #runBtn,body.mode-notion #runOneBtn{display:none!important}
+.np-banner{display:grid;gap:2px;width:100%;text-align:left;border:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 12px;font:inherit;cursor:pointer;touch-action:manipulation}
+.np-banner b{font-size:1rem;color:var(--accent)}
+.np-banner span{font-size:.86rem}
+.np-tables{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start}
