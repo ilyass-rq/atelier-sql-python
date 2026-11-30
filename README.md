@@ -2,7 +2,7 @@
 
 Plateforme d'entraînement SQL et Python qui tourne entièrement dans le navigateur : pas de serveur, pas de compte, rien à installer.
 
-**Ouvrir l'atelier :** https://ilyass-rq.github.io/atelier-sql/
+**Ouvrir l'atelier :** https://ilyass-rq.github.io/atelier-sql-python/
 
 ## Ce qu'il y a dedans
 
